@@ -1,0 +1,71 @@
+<div class="min-h-screen bg-slate-900 flex items-center justify-center p-4 md:p-8 font-sans antialiased selection:bg-emerald-500 selection:text-slate-900">
+  <div class="bg-slate-800/60 backdrop-blur-md border border-slate-700/50 rounded-2xl shadow-2xl w-full max-w-2xl p-6 md:p-8">
+    
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+          Lista de Tareas
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">Gestión de objetivos y flujo de trabajo</p>
+      </div>
+      <div class="flex items-center gap-3 bg-slate-900/50 px-4 py-2 rounded-xl border border-slate-700/40 self-start sm:self-auto">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Progreso:</span>
+        <span class="text-lg font-bold text-emerald-400">{{ progressPercentage }}%</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 mb-8">
+      <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-700/30 text-center">
+        <div class="text-xs text-slate-400 font-medium mb-1">Totales</div>
+        <div class="text-2xl font-bold text-slate-200">{{ totalTasks }}</div>
+      </div>
+      <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-700/30 text-center">
+        <div class="text-xs text-slate-400 font-medium mb-1">Completadas</div>
+        <div class="text-2xl font-bold text-emerald-400">{{ completedTasks }}</div>
+      </div>
+      <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-700/30 text-center">
+        <div class="text-xs text-slate-400 font-medium mb-1">Pendientes</div>
+        <div class="text-2xl font-bold text-cyan-400">{{ pendingTasks }}</div>
+      </div>
+    </div>
+
+    <app-task-form (taskCreated)="handleTaskCreated($event)"></app-task-form>
+
+    <div class="flex items-center justify-between pb-2 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+      <span>Filtrar por Estado</span>
+      <button *ngIf="completedTasks > 0" (click)="clearCompleted()" class="text-red-400 hover:text-red-300 transition-colors lowercase font-normal italic tracking-normal">Limpiar completadas</button>
+    </div>
+    <div class="flex gap-2 mb-4">
+      <button (click)="filterStatus = 'all'" [ngClass]="{'text-emerald-400 bg-emerald-500/10 border-emerald-500/30': filterStatus === 'all', 'border-slate-700/50 text-slate-400 hover:text-slate-200': filterStatus !== 'all'}" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all">Todas</button>
+      <button (click)="filterStatus = 'pending'" [ngClass]="{'text-cyan-400 bg-cyan-500/10 border-cyan-500/30': filterStatus === 'pending', 'border-slate-700/50 text-slate-400 hover:text-slate-200': filterStatus !== 'pending'}" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all">Pendientes</button>
+      <button (click)="filterStatus = 'completed'" [ngClass]="{'text-emerald-400 bg-emerald-500/10 border-emerald-500/30': filterStatus === 'completed', 'border-slate-700/50 text-slate-400 hover:text-slate-200': filterStatus !== 'completed'}" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all">Completadas</button>
+    </div>
+
+    <div class="text-[11px] font-bold tracking-wider text-slate-500 uppercase pb-2">
+      <span>Categoría de Prioridad</span>
+    </div>
+    <div class="flex gap-2 border-b border-slate-700/40 pb-4 mb-4">
+      <button (click)="filterPriority = 'all'" [ngClass]="{'text-slate-200 bg-slate-700/50 border-slate-600': filterPriority === 'all', 'border-slate-700/50 text-slate-400 hover:text-slate-200': filterPriority !== 'all'}" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all">Todas</button>
+      <button (click)="filterPriority = 'alta'" [ngClass]="{'text-red-400 bg-red-500/10 border-red-500/30': filterPriority === 'alta', 'border-slate-700/50 text-slate-400 hover:text-slate-200': filterPriority !== 'alta'}" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all">🔴 Alta</button>
+      <button (click)="filterPriority = 'media'" [ngClass]="{'text-yellow-400 bg-yellow-500/10 border-yellow-500/30': filterPriority === 'media', 'border-slate-700/50 text-slate-400 hover:text-slate-200': filterPriority !== 'media'}" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all">🟡 Media</button>
+      <button (click)="filterPriority = 'baja'" [ngClass]="{'text-green-400 bg-green-500/10 border-green-500/30': filterPriority === 'baja', 'border-slate-700/50 text-slate-400 hover:text-slate-200': filterPriority !== 'baja'}" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all">🟢 Baja</button>
+    </div>
+
+    <div class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+      <app-task-item 
+        *ngFor="let currentTask of filteredTasks" 
+        [task]="currentTask"
+        (taskDeleted)="deleteTask($event)">
+      </app-task-item>
+
+      <div *ngIf="filteredTasks.length === 0" class="text-center py-10 text-slate-500 italic text-sm">
+        No se encontraron registros en esta sección.
+      </div>
+    </div>
+
+    <div *ngIf="tasks.length > 0" class="flex justify-end mt-6 pt-4 border-t border-slate-700/40">
+      <button (click)="clearAll()" class="text-xs font-semibold text-slate-400 hover:text-red-400 bg-slate-900/50 hover:bg-red-500/10 border border-slate-700/50 px-4 py-2 rounded-xl transition-all">Formatear Todo</button>
+    </div>
+
+  </div>
+</div>
